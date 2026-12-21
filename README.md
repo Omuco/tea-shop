@@ -1,9 +1,9 @@
 # Чадао — магазин китайского чая
 
-Итоговая работа по дисциплине «Вёрстка WEB-страниц» (практика №12, вариант 2: сайт-магазин).
+Работа по дисциплине «Вёрстка WEB-страниц» (практика №12, вариант 2: сайт-магазин).
 
 **Сайт:** https://omuco.github.io/tea-shop/
-**Макет Figma:** ВСТАВЬТЕ_ССЫЛКУ_НА_FIGMA
+**Макет Figma:** https://www.figma.com/design/Ynwe0Rhet12JLsUUTlrh6S/tea-shop?node-id=1-455&t=M8ulj1DOFpa3QAqu-1
 **Git-репозиторий:** https://github.com/Omuco/tea-shop
 
 ## О проекте
