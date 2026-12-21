@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чадао — магазин китайского чая</title>
+<meta name="description" content="Интернет-магазин китайского чая: пуэр, улуны, красный и зелёный чай.">
+<meta property="og:title" content="Чадао — магазин китайского чая">
+<meta property="og:description" content="Пуэр, улуны, красный и зелёный чай с описанием заваривания.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/images/favicon.png" type="image/png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/script.js" defer></script>
+</head>
+<body>
+<header class="header">
+  <div class="container header__row">
+    <a class="logo" href="#top">Чадао</a>
+    <nav aria-label="Основная навигация">
+      <ul class="nav">
+        <li><a href="#catalog">Каталог</a></li>
+        <li><a href="#guide">Заваривание</a></li>
+        <li><a href="#cart">Корзина (<span id="cartCount">0</span>)</a></li>
+        <li><a href="#contact">Заказ</a></li>
+      </ul>
+    </nav>
+    <button class="btn btn--ghost" id="themeBtn" type="button">Светлая тема</button>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="container">
+      <h1>Китайский чай на любой случай</h1>
+      <p class="hero__text">Каждый сорт из каталога мы отбираем лично</p>
+      <a class="btn" href="#catalog">Выбрать чай</a>
+    </div>
+  </section>
+
+  <section class="section" id="catalog">
+    <div class="container">
+      <h2>Каталог</h2>
+      <div class="tools">
+        <div class="filters" id="filters">
+          <button class="btn btn--chip active" type="button" data-type="all">Все</button>
+          <button class="btn btn--chip" type="button" data-type="shu">Шу пуэр</button>
+          <button class="btn btn--chip" type="button" data-type="sheng">Шэн пуэр</button>
+          <button class="btn btn--chip" type="button" data-type="white">Белый чай</button>
+          <button class="btn btn--chip" type="button" data-type="green">Зелёный чай</button>
+          <button class="btn btn--chip" type="button" data-type="red">Красный чай</button>
+          <button class="btn btn--chip" type="button" data-type="light">Светлый улун</button>
+          <button class="btn btn--chip" type="button" data-type="wuyi">Уишаньский улун</button>
+          <button class="btn btn--chip" type="button" data-type="guangdong">Гуандунский улун</button>
+        </div>
+        <label class="search" for="search">Поиск по названию
+          <input id="search" type="search" placeholder="Например, Да Хун Пао">
+        </label>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <p class="empty hidden" id="empty">Ничего не найдено. Сбросьте фильтр или измените запрос.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="guide">
+    <div class="container">
+      <h2>Как заваривать</h2>
+      <p>Нажмите на строку, чтобы выделить её. Кнопка справа откроет каталог с этим видом чая.</p>
+      <div class="table-wrap">
+        <table id="guideTable">
+          <caption class="visually-hidden">Руководство по завариванию китайского чая</caption>
+          <thead>
+            <tr><th colspan="7" scope="colgroup">Гунфу-ча: около 5 г чая на 100 мл посуды</th></tr>
+            <tr><th scope="col">Вид</th><th scope="col">Категория</th><th scope="col">Регион</th><th scope="col">Вода, °C</th><th scope="col">Посуда</th><th scope="col">Время проливов</th><th scope="col">Каталог</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" rowspan="2">Пуэр</th><td>Шу пуэр</td><td>Юньнань</td><td>95–100</td><td>Гайвань или чайник из исинской глины</td><td>Промыв 5 с, затем 10–15 с, дальше +5 с. До 10 проливов</td><td><button class="btn btn--small" type="button" data-type="shu">Смотреть чай</button></td></tr>
+            <tr><td>Шэн пуэр</td><td>Юньнань</td><td>90–95</td><td>Гайвань из фарфора</td><td>Промыв 5 с, затем 10 с, дальше +5 с. До 12 проливов</td><td><button class="btn btn--small" type="button" data-type="sheng">Смотреть чай</button></td></tr>
+            <tr><th scope="row">Белый</th><td>Белый чай</td><td>Фуцзянь</td><td>85–90</td><td>Гайвань или стеклянный чайник</td><td>20–30 с, дальше +10 с. 5–6 проливов</td><td><button class="btn btn--small" type="button" data-type="white">Смотреть чай</button></td></tr>
+            <tr><th scope="row">Зелёный</th><td>Зелёный чай</td><td>Ханчжоу, Цзянсу</td><td>75–80</td><td>Стеклянный стакан или гайвань</td><td>Первый пролив 20–30 с, дальше +10 с. 3–4 пролива</td><td><button class="btn btn--small" type="button" data-type="green">Смотреть чай</button></td></tr>
+            <tr><th scope="row">Красный</th><td>Красный чай</td><td>Юньнань, Уишань</td><td>90–95</td><td>Гайвань или фарфоровый чайник</td><td>15–20 с, дальше +10 с. 4–6 проливов</td><td><button class="btn btn--small" type="button" data-type="red">Смотреть чай</button></td></tr>
+            <tr><th scope="row" rowspan="3">Улун</th><td>Светлый улун</td><td>Аньси, Фуцзянь</td><td>90–95</td><td>Гайвань или фарфоровый чайник</td><td>Первый пролив 20–30 с, дальше +10 с. 5–7 проливов</td><td><button class="btn btn--small" type="button" data-type="light">Смотреть чай</button></td></tr>
+            <tr><td>Уишаньский улун</td><td>Уишань, Фуцзянь</td><td>95–100</td><td>Исинская глина</td><td>Первый пролив 15–20 с, дальше +5–10 с. 7–10 проливов</td><td><button class="btn btn--small" type="button" data-type="wuyi">Смотреть чай</button></td></tr>
+            <tr><td>Гуандунский улун</td><td>Чаочжоу, Гуандун</td><td>90–95</td><td>Малая гайвань или чайник из чаочжоуской глины</td><td>10–15 с, дальше +5 с. 8–10 проливов</td><td><button class="btn btn--small" type="button" data-type="guangdong">Смотреть чай</button></td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="7">Время указано для первых проливов. Если чай кажется слишком крепким, сократите его.</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cart">
+    <div class="container">
+      <h2>Корзина</h2>
+      <p class="empty" id="cartEmpty">Корзина пуста. Добавьте чай из каталога.</p>
+      <ul class="cart" id="cartList"></ul>
+      <p class="total">Итого: <strong id="cartTotal">0 ₽</strong></p>
+      <button class="btn btn--ghost" id="clearCart" type="button" disabled>Очистить корзину</button>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="contact">
+    <div class="container">
+      <h2>Оформить заказ</h2>
+      <form class="form" id="orderForm" novalidate>
+        <label for="name">Имя</label>
+        <input id="name" name="name" type="text" placeholder="Как к вам обращаться" required>
+        <label for="email">Эл. почта</label>
+        <input id="email" name="email" type="email" placeholder="name@example.com" required>
+        <label for="grams">Граммов в заказе</label>
+        <input id="grams" name="grams" type="number" min="50" max="500" step="50" value="50" required>
+        <label for="tea">Как упаковать?</label>
+        <select id="tea" name="tea">
+          <option>Обычная упаковка</option>
+          <option>Подарочная упаковка</option>
+          <option>В стилистике китайского нового года</option>
+        </select>
+        <fieldset>
+          <legend>Доставка</legend>
+          <label class="inline"><input type="radio" name="delivery" value="post" checked> Почта</label>
+          <label class="inline"><input type="radio" name="delivery" value="pickup"> Самовывоз</label>
+        </fieldset>
+        <label for="comment">Комментарий</label>
+        <textarea id="comment" name="comment" rows="3" placeholder="Пожелания к заказу"></textarea>
+        <label class="inline"><input id="agree" type="checkbox" name="agree" required> Согласен на обработку данных</label>
+        <p class="msg" id="formMsg" role="status"></p>
+        <button class="btn" id="submitBtn" type="submit" disabled>Отправить заказ</button>
+      </form>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <p>Чадао. Автор: Дьяченко Максим, группа БПИ-24-РП-1. Учебный проект, страничка интернет-магазина.</p>
+  </div>
+</footer>
+</body>
+</html>
