@@ -26,7 +26,7 @@ index.html
 css/style.css        стили
 js/script.js         скрипт
 assets/images/       фотографии в WebP, иконка favicon.png
-PASSPORT.docx        паспорт проекта
+PASSPORT.pdf        паспорт проекта
 ```
 
 ## Технологии
