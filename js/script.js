@@ -10,190 +10,148 @@ const products = [
   {id: 9, type: 'white', typeName: 'Белый чай', name: 'Бай Му Дань', region: 'Фуцзянь', temp: 85, price: 700, img: 'white-bmd.webp'},
   {id: 10, type: 'guangdong', typeName: 'Гуандунский улун', name: 'Фэн Хуан Дань Цун', region: 'Чаочжоу', temp: 92, price: 1000, img: 'guangdong-dc.webp'}
 ];
-const cart = new Map();
+
+const cart = [];
 let activeType = 'all';
 
-const grid = document.querySelector('#grid');
-const emptyMsg = document.querySelector('#empty');
-const searchInput = document.querySelector('#search');
-const cartList = document.querySelector('#cartList');
-const cartEmpty = document.querySelector('#cartEmpty');
-const cartTotal = document.querySelector('#cartTotal');
-const cartCount = document.querySelector('#cartCount');
-const clearBtn = document.querySelector('#clearCart');
-const priceFor = (p, g) => Math.round(p.price * g / 50);
-const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+const $ = selector => document.querySelector(selector);
+const rub = n => n.toLocaleString('ru-RU') + ' ₽';
+const priceFor = (p, grams) => Math.round(p.price * grams / 50);
+const findProduct = id => products.find(p => p.id === Number(id));
+const weights = '<option value="25">25 г</option><option value="50" selected>50 г</option><option value="100">100 г</option>';
 
-function makeEl(tag, cls, text) {
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  if (text) el.textContent = text;
-  return el;
-}
 
 function renderCatalog() {
-  const q = searchInput.value.trim().toLowerCase();
-  grid.replaceChildren();
-  const list = products.filter(p => (activeType === 'all' || p.type === activeType) && p.name.toLowerCase().includes(q));
-  list.forEach(p => {
-    const li = makeEl('li', 'card');
-    const img = document.createElement('img');
-    img.src = 'assets/images/' + p.img;
-    img.alt = 'Упаковка чая ' + p.name;
-    img.loading = 'lazy';
-    const body = makeEl('div', 'card__body');
-    const foot = makeEl('div', 'card__foot');
-    const btn = makeEl('button', 'btn btn--small', 'В корзину');
-    btn.type = 'button';
-    btn.dataset.id = p.id;
-    const weight = document.createElement('select');
-    weight.className = 'weight';
-    weight.setAttribute('aria-label', 'Вес пачки ' + p.name);
-    [25, 50, 100].forEach(g => {
-      const opt = new Option(g + ' г', g, false, g === 50);
-      weight.append(opt);
-    });
-    const price = makeEl('strong', 'card__price', fmt(p.price));
-    foot.append(price, weight, btn);
-    body.append(makeEl('p', 'card__type', p.typeName), makeEl('h3', 'card__title', p.name),
-      makeEl('p', 'card__meta', p.region + ', вода ' + p.temp + ' °C'), foot);
-    li.append(img, body);
-    grid.append(li);
-  });
-  emptyMsg.classList.toggle('hidden', list.length > 0);
-}
+  const query = $('#search').value.toLowerCase();
+  const list = products.filter(p =>
+    (activeType === 'all' || p.type === activeType) && p.name.toLowerCase().includes(query));
 
-function renderCart() {
-  cartList.replaceChildren();
-  let total = 0, count = 0;
-  cart.forEach((qty, key) => {
-    const [id, grams] = key.split(':').map(Number);
-    const p = products.find(item => item.id === id);
-    const sum = priceFor(p, grams) * qty;
-    total += sum;
-    count += qty;
-    const li = makeEl('li', 'cart__item');
-    const del = makeEl('button', 'btn btn--small btn--ghost', 'Удалить');
-    del.type = 'button';
-    del.dataset.remove = key;
-    li.append(makeEl('span', '', p.name + ', ' + grams + ' г × ' + qty + ' = ' + fmt(sum)), del);
-    cartList.append(li);
-  });
-  cartTotal.textContent = fmt(total);
-  cartCount.textContent = count;
-  cartEmpty.classList.toggle('hidden', cart.size > 0);
-  clearBtn.disabled = cart.size === 0;
-}
+  $('#grid').innerHTML = list.map(p => `
+    <li class="card">
+      <img src="assets/images/${p.img}" alt="Упаковка чая ${p.name}" loading="lazy">
+      <div class="card__body">
+        <p class="card__type">${p.typeName}</p>
+        <h3 class="card__title">${p.name}</h3>
+        <p class="card__meta">${p.region}, вода ${p.temp} °C</p>
+        <div class="card__foot" data-id="${p.id}">
+          <strong class="card__price">${rub(p.price)}</strong>
+          <select class="weight" aria-label="Вес пачки ${p.name}">${weights}</select>
+          <button class="btn btn--small" type="button">В корзину</button>
+        </div>
+      </div>
+    </li>`).join('');
 
-function addToCart(id, grams) {
-  const key = id + ':' + grams;
-  cart.set(key, (cart.get(key) || 0) + 1);
-  renderCart();
+  $('#empty').classList.toggle('hidden', list.length > 0);
 }
 
 function setType(type) {
   activeType = type;
-  document.querySelectorAll('#filters .btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('active', b.dataset.type === type));
   renderCatalog();
 }
 
-document.querySelector('#filters').addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if (btn) setType(btn.dataset.type);
+$('#filters').addEventListener('click', e => {
+  if (e.target.dataset.type) setType(e.target.dataset.type);
 });
-searchInput.addEventListener('input', renderCatalog);
+$('#search').addEventListener('input', renderCatalog);
 
-grid.addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  const grams = Number(btn.closest('.card__foot').querySelector('.weight').value);
-  addToCart(Number(btn.dataset.id), grams);
-});
-grid.addEventListener('change', e => {
-  if (!e.target.classList.contains('weight')) return;
+$('#grid').addEventListener('change', e => {
   const foot = e.target.closest('.card__foot');
-  const p = products.find(item => item.id === Number(foot.querySelector('button').dataset.id));
-  foot.querySelector('.card__price').textContent = fmt(priceFor(p, Number(e.target.value)));
+  const p = findProduct(foot.dataset.id);
+  foot.querySelector('.card__price').textContent = rub(priceFor(p, e.target.value));
 });
 
-document.querySelector('#guideTable').addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if (btn) {
-    searchInput.value = '';
-    setType(btn.dataset.type);
-    document.querySelector('#catalog').scrollIntoView({behavior: 'smooth'});
-    return;
+$('#grid').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const foot = e.target.closest('.card__foot');
+  const p = findProduct(foot.dataset.id);
+  const grams = Number(foot.querySelector('select').value);
+  addToCart({name: p.name, grams: grams, sum: priceFor(p, grams)});
+});
+
+
+function addToCart(item) {
+  cart.push(item);
+
+  const li = document.createElement('li');
+  li.className = 'cart__item';
+  const text = document.createElement('span');
+  text.textContent = item.name + ', ' + item.grams + ' г — ' + rub(item.sum);
+  const del = document.createElement('button');
+  del.className = 'btn btn--small btn--ghost';
+  del.type = 'button';
+  del.textContent = 'Удалить';
+  del.addEventListener('click', () => {
+    cart.splice(cart.indexOf(item), 1);
+    li.remove();
+    updateCart();
+  });
+  li.append(text, del);
+  $('#cartList').append(li);
+  updateCart();
+}
+
+function updateCart() {
+  const total = cart.reduce((sum, item) => sum + item.sum, 0);
+  $('#cartTotal').textContent = rub(total);
+  $('#cartCount').textContent = cart.length;
+  $('#cartEmpty').classList.toggle('hidden', cart.length > 0);
+  $('#clearCart').disabled = cart.length === 0;
+}
+
+function clearCart() {
+  cart.splice(0);
+  $('#cartList').innerHTML = '';
+  updateCart();
+}
+$('#clearCart').addEventListener('click', clearCart);
+
+
+$('#guideTable').addEventListener('click', e => {
+  if (e.target.dataset.type) {
+    $('#search').value = '';
+    setType(e.target.dataset.type);
+    $('#catalog').scrollIntoView({behavior: 'smooth'});
+  } else {
+    const row = e.target.closest('tbody tr');
+    if (row) row.classList.toggle('selected');
   }
-  const row = e.target.closest('tbody tr');
-  if (row) row.classList.toggle('selected');
 });
 
-cartList.addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  const li = btn.closest('li');
-  cart.delete(btn.dataset.remove);
-  li.remove();
-  renderCart();
-});
-clearBtn.addEventListener('click', () => {
-  cart.clear();
-  renderCart();
-});
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && searchInput.value) {
-    searchInput.value = '';
+  if (e.key === 'Escape') {
+    $('#search').value = '';
     renderCatalog();
   }
 });
 
-/* Форма */
-const form = document.querySelector('#orderForm');
-const msg = document.querySelector('#formMsg');
-const submitBtn = document.querySelector('#submitBtn');
 
-function getErrors() {
-  const errors = [];
-  const grams = Number(form.grams.value);
-  if (form.name.value.trim().length < 2) errors.push('Введите имя, минимум 2 буквы.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim())) errors.push('Введите почту в формате name@example.com.');
-  if (!(grams >= 50 && grams <= 500)) errors.push('Количество чая: от 50 до 500 г.');
-  if (!form.agree.checked) errors.push('Подтвердите согласие на обработку данных.');
-  return errors;
-}
-
+const form = $('#orderForm');
 form.addEventListener('input', () => {
-  const errors = getErrors();
-  submitBtn.disabled = errors.length > 0;
-  msg.textContent = errors[0] || '';
-  msg.className = errors.length ? 'msg error' : 'msg';
+  const wrong = form.querySelector(':invalid');
+  $('#submitBtn').disabled = form.checkValidity() === false;
+  $('#formMsg').textContent = wrong ? wrong.validationMessage : '';
+  $('#formMsg').className = wrong ? 'msg error' : 'msg';
 });
 form.addEventListener('submit', e => {
   e.preventDefault();
-  const errors = getErrors();
-  if (errors.length) {
-    msg.textContent = errors[0];
-    msg.className = 'msg error';
-    return;
-  }
-  msg.textContent = 'Заказ принят, ' + form.name.value.trim() + '. Мы напишем на ' + form.email.value.trim() + '.';
-  msg.className = 'msg success';
+  $('#formMsg').textContent = 'Заказ принят, ' + form.elements.name.value + '. Мы напишем на ' + form.elements.email.value + '.';
+  $('#formMsg').className = 'msg success';
   form.reset();
-  submitBtn.disabled = true;
-  cart.clear();
-  renderCart();
+  $('#submitBtn').disabled = true;
+  clearCart();
 });
 
-/* Тема */
-const themeBtn = document.querySelector('#themeBtn');
-function setTheme(light) {
-  document.documentElement.classList.toggle('light', light);
-  themeBtn.textContent = light ? 'Тёмная тема' : 'Светлая тема';
-  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (err) { /* без сохранения */ }
-}
-themeBtn.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('light')));
-try { setTheme(localStorage.getItem('theme') === 'light'); } catch (err) { setTheme(false); }
 
 renderCatalog();
-renderCart();
+updateCart();
+
+
+function setTheme(light) {
+  document.documentElement.classList.toggle('light', light);
+  $('#themeBtn').textContent = light ? 'Тёмная тема' : 'Светлая тема';
+  localStorage.setItem('theme', light ? 'light' : 'dark');
+}
+$('#themeBtn').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('light')));
+setTheme(localStorage.getItem('theme') === 'light');
